@@ -471,9 +471,6 @@ $email_domain = explode('@', $admin['email'])[1];
                     </p>
                 </div>
                 <div>
-                    <a href="settings.php" class="btn-edit">
-                        <i class="fas fa-edit"></i> Edit Profile
-                    </a>
                 </div>
             </div>
         </div>

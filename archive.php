@@ -1,5 +1,5 @@
 <?php
-// archive.php - Updated with Facebook-style Profile Dropdown with Arrow on Picture
+// archive.php - Updated with Mobile-Responsive Sidebar (DeepSeek Style)
 require_once 'db.php';
 redirectIfNotLoggedIn();
 
@@ -65,6 +65,7 @@ $free_storage_formatted = formatFileSize($free_storage);
             --dark: #1e293b;
             --light: #f8fafc;
             --sidebar-width: 280px;
+            --sidebar-collapsed-width: 80px;
         }
         
         * {
@@ -93,6 +94,7 @@ $free_storage_formatted = formatFileSize($free_storage);
             border-radius: 10px;
         }
         
+        /* Sidebar Styles - DeepSeek Mobile Style */
         .sidebar {
             position: fixed;
             left: 0;
@@ -106,8 +108,69 @@ $free_storage_formatted = formatFileSize($free_storage);
             box-shadow: 4px 0 20px rgba(0,0,0,0.1);
         }
         
-        .sidebar.active {
-            left: -280px;
+        /* Mobile Sidebar - Collapsed by default on mobile */
+        @media (max-width: 768px) {
+            .sidebar {
+                left: -280px;
+                width: 280px;
+            }
+            
+            .sidebar.mobile-open {
+                left: 0;
+            }
+            
+            .sidebar-overlay {
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: rgba(0,0,0,0.5);
+                z-index: 999;
+                opacity: 0;
+                visibility: hidden;
+                transition: all 0.3s;
+            }
+            
+            .sidebar-overlay.active {
+                opacity: 1;
+                visibility: visible;
+            }
+            
+            .hamburger {
+                display: block;
+                position: fixed;
+                top: 15px;
+                left: 15px;
+                z-index: 1001;
+                background: var(--primary);
+                color: white;
+                border: none;
+                padding: 10px 12px;
+                border-radius: 10px;
+                box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+                cursor: pointer;
+            }
+            
+            .content {
+                margin-left: 0;
+                width: 100%;
+            }
+        }
+        
+        /* Desktop Sidebar - Always visible */
+        @media (min-width: 769px) {
+            .hamburger, .sidebar-overlay {
+                display: none;
+            }
+            
+            .sidebar {
+                left: 0;
+            }
+            
+            .content {
+                margin-left: var(--sidebar-width);
+            }
         }
         
         .sidebar .logo {
@@ -131,6 +194,8 @@ $free_storage_formatted = formatFileSize($free_storage);
             border-radius: 12px;
             transition: all 0.3s;
             font-weight: 500;
+            display: flex;
+            align-items: center;
         }
         
         .sidebar .nav-link:hover,
@@ -144,6 +209,10 @@ $free_storage_formatted = formatFileSize($free_storage);
             width: 28px;
             margin-right: 12px;
             font-size: 1.2rem;
+        }
+        
+        .sidebar .nav-link .nav-text {
+            flex: 1;
         }
         
         .storage-widget {
@@ -168,13 +237,8 @@ $free_storage_formatted = formatFileSize($free_storage);
         }
         
         .content {
-            margin-left: var(--sidebar-width);
             transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
             min-height: 100vh;
-        }
-        
-        .content.expanded {
-            margin-left: 0;
         }
         
         .top-navbar {
@@ -257,6 +321,12 @@ $free_storage_formatted = formatFileSize($free_storage);
             opacity: 1;
         }
         
+        @media (max-width: 768px) {
+            .action-buttons {
+                opacity: 1;
+            }
+        }
+        
         .btn-icon-sm {
             width: 28px;
             height: 28px;
@@ -273,7 +343,6 @@ $free_storage_formatted = formatFileSize($free_storage);
             transform: scale(1.1);
         }
         
-        /* Table Action Buttons */
         .table-action-btn {
             width: 30px;
             height: 30px;
@@ -298,38 +367,6 @@ $free_storage_formatted = formatFileSize($free_storage);
             padding: 2px 8px;
             font-size: 11px;
             margin-left: 8px;
-        }
-        
-        @media (max-width: 768px) {
-            .sidebar {
-                left: -280px;
-            }
-            .sidebar.active {
-                left: 0;
-            }
-            .content {
-                margin-left: 0;
-            }
-            .hamburger {
-                display: block;
-                position: fixed;
-                top: 15px;
-                left: 15px;
-                z-index: 1001;
-                background: var(--primary);
-                color: white;
-                border: none;
-                padding: 12px 15px;
-                border-radius: 12px;
-                box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-            }
-            .action-buttons {
-                opacity: 1;
-            }
-        }
-        
-        .hamburger {
-            display: none;
         }
         
         .dark-mode {
@@ -383,7 +420,7 @@ $free_storage_formatted = formatFileSize($free_storage);
             margin-bottom: 20px;
         }
         
-        /* Facebook-style Profile Dropdown */
+        /* Profile Dropdown */
         .profile-avatar-wrapper {
             position: relative;
             display: inline-block;
@@ -597,7 +634,6 @@ $free_storage_formatted = formatFileSize($free_storage);
             box-shadow: 0 5px 15px rgba(239, 68, 68, 0.3);
         }
         
-        /* View Toggle Buttons inside card */
         .view-toggle-group {
             display: inline-flex;
             gap: 5px;
@@ -643,28 +679,66 @@ $free_storage_formatted = formatFileSize($free_storage);
             margin-bottom: 4px;
             word-break: break-word;
         }
+        
+        /* Close sidebar button on mobile */
+        .close-sidebar {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: rgba(255,255,255,0.1);
+            border: none;
+            color: white;
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .close-sidebar:hover {
+            background: rgba(255,255,255,0.2);
+        }
+        
+        @media (min-width: 769px) {
+            .close-sidebar {
+                display: none;
+            }
+        }
     </style>
 </head>
 <body>
-    <button class="hamburger" id="hamburger">
+    <!-- Hamburger Menu Button (Mobile Only) -->
+    <button class="hamburger" id="hamburgerBtn">
         <i class="fas fa-bars"></i>
     </button>
     
+    <!-- Sidebar Overlay (Mobile Only) -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+    
     <!-- Sidebar -->
     <div class="sidebar" id="sidebar">
+        <button class="close-sidebar" id="closeSidebarBtn">
+            <i class="fas fa-times"></i>
+        </button>
         <div class="logo">
             <h4><i class="fas fa-cloud-upload-alt me-2"></i>FileStorage</h4>
             <p class="small text-white-50 mb-0">Secure Cloud Storage</p>
         </div>
         <nav class="nav flex-column">
             <a href="dashboard.php" class="nav-link">
-                <i class="fas fa-tachometer-alt"></i> Dashboard
+                <i class="fas fa-tachometer-alt"></i>
+                <span class="nav-text">Dashboard</span>
             </a>
             <a href="all_folders.php" class="nav-link">
-                <i class="fas fa-folder-tree"></i> All Folders
+                <i class="fas fa-folder-tree"></i>
+                <span class="nav-text">All Folders</span>
             </a>
             <a href="archive.php" class="nav-link active">
-                <i class="fas fa-archive"></i> Archive
+                <i class="fas fa-archive"></i>
+                <span class="nav-text">Archive</span>
                 <?php if($total_archived > 0): ?>
                 <span class="badge-archived-count"><?php echo $total_archived; ?></span>
                 <?php endif; ?>
@@ -702,10 +776,8 @@ $free_storage_formatted = formatFileSize($free_storage);
                     <h5 class="mb-0 fw-semibold">
                         <i class="fas fa-archive text-warning me-2"></i> Archive
                     </h5>
-                    <p class="text-muted small mb-0"></p>
                 </div>
                 <div class="d-flex align-items-center gap-3">
-                    <!-- Facebook-style Profile Dropdown with Arrow on Picture -->
                     <div class="dropdown">
                         <button class="profile-dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
                             <div class="profile-avatar-wrapper">
@@ -716,9 +788,7 @@ $free_storage_formatted = formatFileSize($free_storage);
                                         <?php echo $first_letter; ?>
                                     </div>
                                 <?php endif; ?>
-                                <!-- Notification Dot -->
                                 <span class="avatar-status-dot"></span>
-                                <!-- Arrow on Picture - Bottom Right Corner -->
                                 <div class="picture-arrow">
                                     <i class="fas fa-chevron-down"></i>
                                 </div>
@@ -741,22 +811,10 @@ $free_storage_formatted = formatFileSize($free_storage);
                                 </div>
                             </li>
                             <li><hr class="dropdown-divider"></li>
-                            <li>
-                                <a class="dropdown-item" href="profile.php">
-                                    <i class="fas fa-user-circle fa-fw"></i> My Profile
-                                </a>
-                            </li>
-                            <li>
-                                <a class="dropdown-item" href="settings.php">
-                                    <i class="fas fa-cog fa-fw"></i> Settings
-                                </a>
-                            </li>
+                            <li><a class="dropdown-item" href="profile.php"><i class="fas fa-user-circle fa-fw"></i> My Profile</a></li>
+                            <li><a class="dropdown-item" href="settings.php"><i class="fas fa-cog fa-fw"></i> Settings</a></li>
                             <li><hr class="dropdown-divider"></li>
-                            <li>
-                                <a class="dropdown-item text-danger" href="logout.php">
-                                    <i class="fas fa-sign-out-alt fa-fw"></i> Logout
-                                </a>
-                            </li>
+                            <li><a class="dropdown-item text-danger" href="logout.php"><i class="fas fa-sign-out-alt fa-fw"></i> Logout</a></li>
                         </ul>
                     </div>
                 </div>
@@ -816,7 +874,7 @@ $free_storage_formatted = formatFileSize($free_storage);
             </div>
             <?php endif; ?>
             
-            <!-- Archived Folders Card with Grid/List Toggle Inside -->
+            <!-- Archived Folders Card -->
             <?php if(!empty($archived_folders)): ?>
             <div class="card border-0 shadow-sm mb-4">
                 <div class="card-header bg-white border-0 py-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
@@ -833,7 +891,6 @@ $free_storage_formatted = formatFileSize($free_storage);
                     </div>
                 </div>
                 <div class="card-body">
-                    <!-- Grid View for Folders -->
                     <div id="foldersGridView">
                         <div class="row" id="foldersGridContainer">
                             <?php foreach($archived_folders as $folder): ?>
@@ -860,24 +917,16 @@ $free_storage_formatted = formatFileSize($free_storage);
                         </div>
                     </div>
                     
-                    <!-- List View for Folders (Hidden by default) -->
                     <div id="foldersListView" style="display: none;">
                         <div class="table-responsive">
                             <table class="table table-hover align-middle">
                                 <thead class="table-light">
-                                    <tr>
-                                        <th>Folder Name</th>
-                                        <th>Deleted Date</th>
-                                        <th class="text-end">Actions</th>
-                                    </tr>
+                                    <tr><th>Folder Name</th><th>Deleted Date</th><th class="text-end">Actions</th></tr>
                                 </thead>
                                 <tbody>
                                     <?php foreach($archived_folders as $folder): ?>
                                     <tr>
-                                        <td>
-                                            <i class="fas fa-folder text-warning me-2"></i>
-                                            <?php echo htmlspecialchars($folder['folder_name']); ?>
-                                        </td>
+                                        <td><i class="fas fa-folder text-warning me-2"></i><?php echo htmlspecialchars($folder['folder_name']); ?></td>
                                         <td><?php echo date('M d, Y H:i:s', strtotime($folder['deleted_at'])); ?></td>
                                         <td class="text-end">
                                             <button class="btn btn-sm btn-success table-action-btn me-1" onclick="restoreItem('folder', <?php echo $folder['id']; ?>)" title="Restore">
@@ -908,12 +957,7 @@ $free_storage_formatted = formatFileSize($free_storage);
                     <div class="table-responsive">
                         <table class="table table-hover align-middle">
                             <thead class="table-light">
-                                <tr>
-                                    <th>File Name</th>
-                                    <th>Size</th>
-                                    <th>Deleted Date</th>
-                                    <th class="text-end">Actions</th>
-                                </tr>
+                                <tr><th>File Name</th><th>Size</th><th>Deleted Date</th><th class="text-end">Actions</th></tr>
                             </thead>
                             <tbody>
                                 <?php foreach($archived_files as $file): 
@@ -937,10 +981,7 @@ $free_storage_formatted = formatFileSize($free_storage);
                                     }
                                 ?>
                                 <tr>
-                                    <td>
-                                        <i class="fas <?php echo $icon; ?> <?php echo $color; ?> me-2"></i>
-                                        <?php echo htmlspecialchars($file['original_name']); ?>
-                                    </td>
+                                    <td><i class="fas <?php echo $icon; ?> <?php echo $color; ?> me-2"></i><?php echo htmlspecialchars($file['original_name']); ?></td>
                                     <td><?php echo formatFileSize($file['file_size']); ?></td>
                                     <td><?php echo date('M d, Y H:i:s', strtotime($file['deleted_at'])); ?></td>
                                     <td class="text-end">
@@ -978,6 +1019,43 @@ $free_storage_formatted = formatFileSize($free_storage);
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script>
     let isFolderGridView = true;
+    
+    // Mobile Sidebar Toggle
+    const hamburgerBtn = document.getElementById('hamburgerBtn');
+    const sidebar = document.getElementById('sidebar');
+    const sidebarOverlay = document.getElementById('sidebarOverlay');
+    const closeSidebarBtn = document.getElementById('closeSidebarBtn');
+    
+    function openSidebar() {
+        sidebar.classList.add('mobile-open');
+        if (sidebarOverlay) sidebarOverlay.classList.add('active');
+        document.body.style.overflow = 'hidden';
+    }
+    
+    function closeSidebar() {
+        sidebar.classList.remove('mobile-open');
+        if (sidebarOverlay) sidebarOverlay.classList.remove('active');
+        document.body.style.overflow = '';
+    }
+    
+    if (hamburgerBtn) {
+        hamburgerBtn.addEventListener('click', openSidebar);
+    }
+    
+    if (closeSidebarBtn) {
+        closeSidebarBtn.addEventListener('click', closeSidebar);
+    }
+    
+    if (sidebarOverlay) {
+        sidebarOverlay.addEventListener('click', closeSidebar);
+    }
+    
+    // Close sidebar on window resize if open
+    window.addEventListener('resize', function() {
+        if (window.innerWidth > 768) {
+            closeSidebar();
+        }
+    });
     
     function showNotification(message, type = 'success') {
         const toast = $(`
@@ -1074,12 +1152,6 @@ $free_storage_formatted = formatFileSize($free_storage);
             $(this).addClass('active');
             $('#folderGridViewBtn').removeClass('active');
         }
-    });
-    
-    // Hamburger menu
-    $('#hamburger').click(function() {
-        $('#sidebar').toggleClass('active');
-        $('#content').toggleClass('expanded');
     });
     
     // Dark mode with localStorage
